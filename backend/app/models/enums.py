@@ -72,3 +72,8 @@ class AuditOutcome(str, enum.Enum):
     FAILURE = "FAILURE"
     DENIED = "DENIED"
 
+
+class AuthTokenPurpose(str, enum.Enum):
+    EMAIL_VERIFICATION = "EMAIL_VERIFICATION"
+    PASSWORD_RESET = "PASSWORD_RESET"
+

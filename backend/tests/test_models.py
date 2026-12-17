@@ -22,7 +22,7 @@ from app.models import (
 
 
 def test_models_metadata_registration():
-    """Verify all seven models are registered in Base.metadata."""
+    """Verify all ten models are registered in Base.metadata."""
     expected_tables = {
         "users",
         "families",
@@ -31,6 +31,9 @@ def test_models_metadata_registration():
         "patient_profile_access",
         "medical_documents",
         "audit_logs",
+        "user_sessions",
+        "refresh_tokens",
+        "auth_tokens",
     }
     registered_tables = set(Base.metadata.tables.keys())
     assert expected_tables == registered_tables

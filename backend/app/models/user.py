@@ -1,7 +1,7 @@
 import uuid
 from datetime import datetime, timezone
 from typing import Optional, List, TYPE_CHECKING
-from sqlalchemy import String, DateTime, Enum, text, Index
+from sqlalchemy import String, DateTime, Enum, CheckConstraint, text, Index
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -12,11 +12,14 @@ if TYPE_CHECKING:
     from app.models.family import Family, FamilyMember
     from app.models.patient import PatientProfile, PatientProfileAccess
     from app.models.document import MedicalDocument
+    from app.models.session import UserSession
+    from app.models.auth_token import AuthToken
 
 
 class User(Base):
     __tablename__ = "users"
     __table_args__ = (
+        CheckConstraint("char_length(btrim(display_name)) >= 1", name="chk_users_display_name_non_empty"),
         Index("uq_users_email_lower", text("lower(email)"), unique=True),
     )
 
@@ -29,6 +32,7 @@ class User(Base):
     email: Mapped[str] = mapped_column(String(255), nullable=False)
     hashed_password: Mapped[str] = mapped_column(String(255), nullable=False)
     full_name: Mapped[str] = mapped_column(String(120), nullable=False)
+    display_name: Mapped[str] = mapped_column(String(100), nullable=False)
     phone_number: Mapped[Optional[str]] = mapped_column(String(32), nullable=True)
     status: Mapped[AccountStatus] = mapped_column(
         Enum(AccountStatus, name="account_status"),
@@ -88,4 +92,14 @@ class User(Base):
         "MedicalDocument",
         back_populates="uploader",
         foreign_keys="[MedicalDocument.uploaded_by_user_id]",
+    )
+    sessions: Mapped[List["UserSession"]] = relationship(
+        "UserSession",
+        back_populates="user",
+        cascade="all, delete-orphan",
+    )
+    auth_tokens: Mapped[List["AuthToken"]] = relationship(
+        "AuthToken",
+        back_populates="user",
+        cascade="all, delete-orphan",
     )
